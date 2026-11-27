@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f6f1">
+    <meta name="description" content="A fictional, privacy-conscious recovery-record review prototype.">
+    <title>ProofPath Guardian — Recovery record review</title>
+    <style>
+:root {
+  color-scheme: light;
+  --paper: #f8f6f1;
+  --white: #ffffff;
+  --ink: #101e32;
+  --ocean: #18364a;
+  --muted: #64748b;
+  --line: #e4e8e5;
+  --teal: #147d78;
+  --teal-dark: #116762;
+  --teal-pale: #ddf3ec;
+  --amber: #a96320;
+  --amber-pale: #fff2df;
+  --red: #9b5548;
+  --red-pale: #f9ece8;
+  --shadow: 0 20px 54px rgba(16, 30, 50, .08);
+  font-family: "Avenir Next", Avenir, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.5; }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #c78335; outline-offset: 3px; }
+.skip-link { position: fixed; z-index: 20; top: 8px; left: 8px; padding: 10px 14px; background: var(--ink); color: white; border-radius: 8px; transform: translateY(-160%); }
+.skip-link:focus { transform: translateY(0); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.topbar { position: relative; z-index: 2; height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(20px, 5.5vw, 84px); border-bottom: 1px solid rgba(30, 62, 67, .08); background: rgba(248,246,241,.92); backdrop-filter: blur(14px); }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 730; letter-spacing: -.04em; font-size: 19px; }
+.brand-mark { display: inline-grid; place-items: center; width: 31px; height: 34px; clip-path: polygon(50% 0, 94% 16%, 88% 66%, 50% 100%, 12% 66%, 6% 16%); color: white; background: var(--teal); font-family: Georgia, serif; font-size: 18px; font-weight: 700; box-shadow: 0 5px 14px rgba(20,125,120,.2); }
+.brand-secondary { color: var(--muted); font-weight: 500; letter-spacing: -.025em; }
+.topbar-nav { display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); margin-left: auto; margin-right: clamp(18px, 3vw, 42px); color: var(--ink); font-size: 12px; font-weight: 650; }
+.topbar-right { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+.nav-cta { min-height: 39px; padding: 0 14px; border-radius: 999px; font-size: 11px; white-space: nowrap; }
+.prototype-label { display: inline-flex; align-items: center; gap: 8px; color: var(--teal-dark); background: var(--teal-pale); border-radius: 100px; padding: 7px 11px; font-weight: 650; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #388e73; }
+.top-link { text-decoration: none; }
+.top-link { position: relative; }
+.top-link::after { position: absolute; right: 0; bottom: -4px; left: 0; height: 1px; background: var(--teal); content: ""; transform: scaleX(0); transform-origin: right; transition: transform .22s ease; }
+.top-link:hover { color: var(--teal-dark); }
+.top-link:hover::after { transform: scaleX(1); transform-origin: left; }
+.hero { position: relative; max-width: 1320px; min-height: 540px; margin: 0 auto; padding: 76px 54px 68px; display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: clamp(35px, 6vw, 92px); }
+.eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 16px; color: var(--teal); text-transform: uppercase; letter-spacing: .12em; font-weight: 750; font-size: 10px; }
+.eyebrow-rule { display: inline-block; width: 24px; height: 1px; background: var(--amber); }
+.hero h1 { max-width: 650px; margin: 0; font-family: "Avenir Next", Avenir, Inter, sans-serif; font-size: clamp(44px, 5.2vw, 72px); line-height: 1.01; letter-spacing: -.075em; font-weight: 600; animation: rise-in .72s both cubic-bezier(.2,.7,.25,1); }
+.hero h1 em { color: var(--teal); font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-weight: 400; letter-spacing: -.04em; }
+.hero-text { max-width: 535px; margin: 23px 0 27px; color: #526176; font-size: 15px; line-height: 1.8; animation: rise-in .72s .11s both cubic-bezier(.2,.7,.25,1); }
+.hero-actions { display: flex; animation: rise-in .72s .2s both cubic-bezier(.2,.7,.25,1); flex-wrap: wrap; align-items: center; gap: 11px; }
+.button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 11px; border-radius: 10px; padding: 0 17px; border: 1px solid transparent; text-decoration: none; cursor: pointer; font-size: 13px; font-weight: 700; transition: background .2s ease, transform .2s ease, box-shadow .2s ease; }
+.button:hover:not(:disabled) { transform: translateY(-2px); }
+.button:active:not(:disabled) { transform: translateY(0) scale(.985); }
+.button:disabled { opacity: .48; cursor: not-allowed; }
+.button-primary { background: var(--teal); color: white; box-shadow: 0 6px 18px rgba(40,123,114,.16); }
+.button-primary:hover:not(:disabled) { background: var(--teal-dark); box-shadow: 0 9px 24px rgba(20,125,120,.24); }
+.button-secondary { background: var(--white); color: var(--ink); border-color: #dfe6e1; }
+.button-secondary:hover { background: #f2f6f1; }
+.button-outline { background: transparent; color: var(--teal-dark); border-color: #b9d4cb; }
+.button-outline:hover { background: var(--teal-pale); }
+.button-full { width: 100%; }
+.play-icon { font-size: 9px; color: var(--teal); }
+.hero-note { margin-top: 20px; display: flex; align-items: center; gap: 8px; color: #6a797c; font-size: 12px; }
+.hero-note span { color: var(--teal); font-size: 16px; }
+.hero-art { position: relative; width: 100%; min-height: 390px; margin: 0; display: grid; place-items: center; animation: art-in .9s .1s both cubic-bezier(.2,.7,.25,1); isolation: isolate; }
+.art-glow { position: absolute; z-index: -1; width: min(440px, 98%); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #dcefe6 0 35%, rgba(221,243,236,.58) 56%, rgba(221,243,236,0) 72%); }
+.art-glow::after { position: absolute; inset: 12%; border: 1px solid rgba(20,125,120,.1); border-radius: 50%; content: ""; }
+.hero-illustration { position: relative; z-index: 0; display: block; width: min(470px, 100%); max-height: 435px; object-fit: contain; filter: drop-shadow(0 22px 30px rgba(16,30,50,.1)); animation: paper-float 8s ease-in-out infinite; }
+.art-caption { position: absolute; right: 3%; bottom: 1px; z-index: 1; padding: 7px 10px; border: 1px solid rgba(228,232,229,.9); border-radius: 999px; color: #526176; background: rgba(255,255,255,.88); box-shadow: 0 6px 18px rgba(16,30,50,.05); font-size: 10px; letter-spacing: .01em; }
+.trust-strip { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 1320px; margin: 0 auto; padding: 19px 36px; border-top: 1px solid #e6e8e1; border-bottom: 1px solid #e6e8e1; }
+.trust-strip > div { display: flex; align-items: center; gap: 12px; padding: 4px 20px; border-right: 1px solid #e6e8e1; }
+.trust-strip > div:first-child { padding-left: 0; }
+.trust-strip > div:last-child { border: 0; }
+.trust-icon { display: grid; place-items: center; width: 31px; height: 31px; flex: none; color: var(--teal); border: 1px solid #cde0d8; border-radius: 10px; background: #f0f6f1; font-size: 9px; font-weight: 800; }
+.trust-strip strong, .trust-strip small { display: block; }
+.trust-strip strong { font-size: 12px; }
+.trust-strip small { margin-top: 2px; color: var(--muted); font-size: 10px; }
+.workspace-section { max-width: 1320px; margin: 0 auto; padding: 74px 36px 68px; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 25px; margin-bottom: 24px; }
+.section-heading h2, .how-heading h2, .about-section h2 { margin: 0; font-size: clamp(27px, 3.2vw, 38px); line-height: 1.15; letter-spacing: -.05em; }
+.section-intro { max-width: 650px; margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+.workspace-grid { display: grid; grid-template-columns: minmax(0, 1fr) 286px; gap: 19px; align-items: start; }
+.map-panel, .summary-panel { border: 1px solid #e5e9e3; border-radius: 18px; background: var(--white); box-shadow: var(--shadow); }
+.map-panel { overflow: hidden; }
+.scope-bar { display: flex; align-items: center; gap: 12px; padding: 17px 20px; background: #f2f6f1; border-bottom: 1px solid #e4ebe3; }
+.scope-symbol { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; color: white; background: var(--teal); font-size: 20px; }
+.scope-copy { display: grid; gap: 1px; flex: 1; }
+.scope-label { color: #638078; font-size: 9px; letter-spacing: .11em; font-weight: 800; }
+.scope-copy strong { font-size: 12px; }
+.synthetic-tag { padding: 5px 8px; color: #5f716e; background: #e6ece7; border-radius: 6px; font-size: 9px; font-weight: 700; }
+.filters { display: flex; gap: 8px; padding: 15px 18px 9px; }
+.search-wrap, .select-wrap { height: 39px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid #dfe5df; border-radius: 9px; background: #fff; color: #83908e; }
+.search-wrap { flex: 1; }
+.search-wrap > span:not(.sr-only) { font-size: 20px; line-height: 1; }
+.search-wrap input { width: 100%; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 11px; }
+.search-wrap input::placeholder { color: #8a9693; }
+.select-wrap select { min-width: 130px; border: 0; outline: 0; color: #4f6365; background: transparent; font-size: 10px; }
+.map-summary { min-height: 32px; padding: 4px 20px 10px; color: #6e7e7d; font-size: 10px; }
+.requirements { padding: 0 13px 13px; }
+.requirement { margin-bottom: 9px; padding: 15px 15px 13px; border: 1px solid #e7ebe5; border-radius: 12px; background: #fff; transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.requirement:hover { border-color: #c8ded5; box-shadow: 0 8px 22px rgba(16,30,50,.045); transform: translateY(-1px); }
+.requirement:last-child { margin-bottom: 0; }
+.requirement-head { display: flex; align-items: flex-start; gap: 10px; }
+.requirement-symbol { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 9px; background: #f0f5ef; color: var(--teal); font-size: 14px; }
+.requirement-title-wrap { min-width: 0; flex: 1; }
+.requirement-title { margin: 0; font-size: 13px; letter-spacing: -.01em; }
+.requirement-hint { margin: 3px 0 0; color: #72807e; font-size: 10px; }
+.status-badge { flex: none; padding: 5px 8px; border-radius: 100px; font-size: 9px; font-weight: 750; white-space: nowrap; }
+.status-badge.candidate { color: #1c685d; background: #e6f3ed; }
+.status-badge.review { color: #8d5b18; background: #fff0d9; }
+.status-badge.missing { color: #667674; background: #edf0ed; }
+.status-explainer { margin: 11px 0 9px 40px; padding: 8px 10px; color: #546765; background: #f7f8f4; border-left: 2px solid #bbd7cc; border-radius: 0 7px 7px 0; font-size: 10px; }
+.status-explainer.review { border-color: #e3b56d; background: #fff9ef; }
+.record-list { display: grid; gap: 7px; margin: 0 0 0 40px; }
+.record-card { display: grid; transition: border-color .18s ease, background .18s ease; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center; border: 1px solid #edf0ed; border-radius: 9px; padding: 9px 10px; background: #fdfdfa; }
+.record-card:focus-within { border-color: #9bc9bb; background: #fbfefa; }
+.record-copy { min-width: 0; }
+.record-name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: #28444a; font-size: 10px; font-weight: 730; overflow-wrap: anywhere; }
+.file-chip { color: #71827f; border-radius: 4px; padding: 2px 5px; background: #eff3ef; font-size: 8px; font-weight: 650; }
+.record-detail { margin: 4px 0 0; color: #667773; font-size: 10px; line-height: 1.45; }
+.record-meta { margin: 4px 0 0; color: #8a9691; font-size: 9px; }
+.select-record { display: flex; align-items: center; gap: 6px; max-width: 120px; color: #627371; cursor: pointer; font-size: 9px; text-align: right; }
+.select-record input { width: 15px; height: 15px; accent-color: var(--teal); flex: none; }
+.no-record { margin: 10px 0 0 40px; color: #788582; font-size: 10px; font-style: italic; }
+.empty-filter { padding: 25px 18px 32px; text-align: center; color: var(--muted); font-size: 12px; }
+.summary-panel { position: sticky; top: 18px; padding: 19px; }
+.summary-panel-head { display: flex; align-items: center; gap: 10px; }
+.summary-icon { display: grid; place-items: center; width: 37px; height: 37px; color: var(--teal); background: var(--teal-pale); border-radius: 12px; font-size: 18px; }
+.summary-panel .eyebrow { margin-bottom: 2px; font-size: 9px; }
+.summary-panel h3 { margin: 0; font-size: 15px; letter-spacing: -.02em; }
+.summary-help { margin: 14px 0 15px; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.basket-count { display: flex; align-items: baseline; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.basket-count strong { color: var(--teal-dark); font-family: Georgia, serif; font-size: 29px; font-weight: 500; }
+.basket-count span { color: var(--muted); font-size: 10px; }
+.basket-list { display: grid; gap: 8px; max-height: 220px; overflow: auto; margin: 12px 0 16px; padding: 0; list-style: none; }
+.basket-list li { color: #50635f; font-size: 10px; line-height: 1.45; }
+.basket-list .basket-empty { color: #899592; font-style: italic; }
+.basket-list .basket-item { display: flex; justify-content: space-between; gap: 6px; align-items: flex-start; }
+.basket-item button { border: 0; background: none; color: #778582; cursor: pointer; font-size: 15px; line-height: 1; }
+.basket-review-tag { display: inline-block; margin-left: 4px; color: #8d5b18; font-size: 8px; font-weight: 700; }
+.text-button { display: block; margin: 9px auto 0; border: 0; padding: 4px; color: #607773; background: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-size: 10px; }
+.text-button:hover { color: var(--teal-dark); }
+.privacy-note { display: flex; gap: 8px; margin-top: 18px; padding: 11px; border-radius: 9px; background: #f2f6f1; color: #526864; }
+.privacy-note > span { color: var(--teal); font-size: 15px; }
+.privacy-note p { margin: 0; font-size: 9px; line-height: 1.55; }
+.privacy-note strong { color: #2c4d4c; font-size: 9px; }
+.how-section { padding: 55px max(36px, calc((100% - 1168px)/2)) 64px; background: #edf2eb; }
+.how-heading { margin-bottom: 24px; }
+.how-heading .eyebrow { margin-bottom: 8px; }
+.steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.step-card { position: relative; min-height: 154px; transition: transform .22s ease, box-shadow .22s ease; padding: 19px; border: 1px solid #dfe7dd; border-radius: 13px; background: rgba(255,254,250,.8); }
+.step-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(16,30,50,.06); }
+.step-number { color: #70a296; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+.step-card h3 { margin: 15px 0 6px; font-size: 14px; letter-spacing: -.02em; }
+.step-card p { max-width: 300px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.about-section { max-width: 1168px; display: grid; grid-template-columns: 42px 1fr; gap: 16px; align-items: start; margin: 0 auto; padding: 58px 36px 65px; }
+.about-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--teal); background: var(--teal-pale); font-family: Georgia, serif; font-size: 20px; }
+.about-section .eyebrow { margin: 0 0 6px; }
+.about-section h2 { font-size: 24px; }
+.about-section p:last-child { max-width: 820px; margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px clamp(20px, 5.5vw, 84px); border-top: 1px solid #e5e8e3; color: #72817e; font-size: 10px; }
+.footer-brand { color: var(--ink); font-size: 14px; }
+.footer-brand .brand-mark { width: 25px; height: 27px; font-size: 14px; }
+.modal { position: fixed; width: min(520px, calc(100% - 26px)); max-height: min(88vh, 720px); overflow: auto; padding: 27px; border: 1px solid #dde5de; border-radius: 17px; background: var(--white); color: var(--ink); box-shadow: 0 30px 100px rgba(16,36,39,.28); }
+.modal::backdrop { background: rgba(19,39,42,.38); backdrop-filter: blur(2px); }
+.modal h2 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.045em; }
+.modal > .eyebrow { margin-bottom: 8px; }
+.modal-close-form { position: absolute; top: 15px; right: 15px; }
+.icon-button { display: grid; place-items: center; width: 31px; height: 31px; border: 0; border-radius: 9px; background: #f0f3ef; color: #526763; cursor: pointer; font-size: 21px; }
+.modal-intro { margin: 9px 0 18px; color: var(--muted); font-size: 11px; line-height: 1.65; }
+.record-form { display: grid; gap: 13px; }
+.record-form label { display: grid; gap: 5px; color: #435a58; font-size: 10px; font-weight: 700; }
+.record-form input, .record-form select, .record-form textarea { width: 100%; border: 1px solid #dce4de; border-radius: 8px; padding: 10px; background: #fff; color: var(--ink); font-size: 12px; }
+.record-form textarea { resize: vertical; }
+.record-form input::placeholder, .record-form textarea::placeholder { color: #98a39f; }
+.form-error { min-height: 0; color: #9b493a; font-size: 10px; }
+.form-error:not(:empty) { padding: 7px 9px; border-radius: 7px; background: var(--red-pale); }
+.review-warning { display: flex; gap: 8px; margin: 14px 0; padding: 10px; border: 1px solid #f0d8ae; border-radius: 9px; color: #78501e; background: #fff7e9; font-size: 10px; line-height: 1.5; }
+.review-warning > span:first-child { display: grid; place-items: center; width: 17px; height: 17px; flex: none; border-radius: 50%; background: #f8e7c7; font-weight: 800; }
+.export-preview { padding: 14px; border: 1px solid #e4e9e3; border-radius: 10px; background: #fbfcf8; }
+.preview-group + .preview-group { margin-top: 13px; padding-top: 12px; border-top: 1px solid #e7ebe6; }
+.preview-group h3 { margin: 0 0 7px; font-size: 11px; }
+.preview-group p { margin: 5px 0; color: #62736f; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.preview-meta { color: #7f8e89 !important; font-size: 9px !important; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.download-status { min-height: 15px; margin: 9px 0 0; color: var(--teal-dark); text-align: right; font-size: 10px; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes art-in { from { opacity: 0; transform: translate3d(0,12px,0) scale(.985); } to { opacity: 1; transform: translate3d(0,0,0) scale(1); } }
+@keyframes paper-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.noscript { margin: 20px; padding: 14px; color: #714a17; background: var(--amber-pale); border-radius: 9px; }
+
+@media (max-width: 960px) {
+  .topbar-nav { gap: 13px; margin-right: 14px; font-size: 11px; }
+  .prototype-label { display: none; }
+}
+@media (max-width: 820px) {
+  .topbar-nav { display: none; }
+  .hero { min-height: 0; grid-template-columns: 1fr .9fr; gap: 18px; padding: 58px 32px 48px; }
+  .hero h1 { font-size: clamp(38px, 7vw, 56px); }
+  .hero-illustration { width: min(420px, 100%); }
+  .workspace-grid { grid-template-columns: 1fr; }
+  .summary-panel { position: static; }
+  .basket-list { max-height: 160px; }
+}
+@media (max-width: 620px) {
+  .topbar { height: 62px; padding: 0 17px; }
+  .brand { gap: 8px; font-size: 16px; }
+  .brand-secondary { font-size: 13px; }
+  .topbar-right { gap: 9px; font-size: 11px; }
+  .topbar-nav { display: none; }
+  .hero { display: block; padding: 42px 20px 28px; }
+  .hero h1 { max-width: 470px; font-size: clamp(40px, 12vw, 58px); }
+  .hero-text { margin-top: 17px; font-size: 14px; }
+  .hero-art { min-height: 0; margin-top: 20px; padding-bottom: 26px; }
+  .hero-illustration { width: min(420px, 100%); max-height: none; }
+  .art-caption { right: 0; bottom: 0; font-size: 9px; }
+  .trust-strip { grid-template-columns: 1fr; padding: 9px 20px; }
+  .trust-strip > div, .trust-strip > div:first-child { padding: 11px 0; border-right: 0; border-bottom: 1px solid #e6e8e1; }
+  .trust-strip > div:last-child { border-bottom: 0; }
+  .workspace-section { padding: 52px 15px 48px; }
+  .section-heading { display: grid; align-items: start; gap: 15px; }
+  .section-heading > .button { justify-self: start; }
+  .filters { flex-direction: column; }
+  .select-wrap select { width: 100%; }
+  .requirement { padding: 12px 10px; }
+  .requirement-head { gap: 7px; }
+  .requirement-title { font-size: 12px; }
+  .requirement-hint { font-size: 9px; }
+  .status-badge { font-size: 8px; padding: 5px 6px; }
+  .status-explainer, .record-list, .no-record { margin-left: 0; }
+  .record-card { grid-template-columns: 1fr; }
+  .select-record { max-width: none; justify-self: start; text-align: left; }
+  .how-section { padding: 47px 20px; }
+  .steps-grid { grid-template-columns: 1fr; }
+  .step-card { min-height: 0; }
+  .about-section { grid-template-columns: 34px 1fr; gap: 11px; padding: 43px 20px; }
+  .about-section h2 { font-size: 21px; }
+  .footer { align-items: flex-start; flex-direction: column; padding: 16px 20px; }
+  .modal { padding: 24px 18px 19px; }
+  .modal-actions { flex-direction: column-reverse; }
+  .modal-actions .button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+@media (hover: none) {
+  .requirement:hover, .step-card:hover { transform: none; box-shadow: none; }
+}
+@media print {
+  .topbar, .hero-actions, .trust-strip, .filters, .summary-panel, .how-section, .footer, .button, .select-record { display: none !important; }
+  body { background: white; }
+  .workspace-section { padding: 0; }
+  .map-panel { box-shadow: none; }
+}
+
+</style>
+    <script type="module">
+(function (root) {
+  "use strict";
+
+  const initialRequirements = [
+    { id: "occupancy", title: "Proof of occupancy", hint: "A record showing the household address", category: "occupancy", icon: "⌂" },
+    { id: "insurance", title: "Insurance coverage dates", hint: "Review the dates shown across records", category: "insurance", icon: "◇" },
+    { id: "damage", title: "Damage documentation", hint: "A note or record describing affected property", category: "damage", icon: "▧" },
+    { id: "lodging", title: "Temporary lodging", hint: "A record for temporary accommodation costs", category: "lodging", icon: "⌂" }
+  ];
+
+  const initialRecords = [
+    { id: "r-occupancy", category: "occupancy", filename: "utility-bill-sample.txt", detail: "Service address: 17 Cedar Lane, Sampletown. Billing period: September 2026.", fields: { address: "17 Cedar Lane, Sampletown" }, selected: false },
+    { id: "r-policy", category: "insurance", filename: "policy-summary-sample.txt", detail: "Synthetic policy summary lists coverage through September 30, 2026.", fields: { coverageThrough: "September 30, 2026" }, selected: false },
+    { id: "r-renewal", category: "insurance", filename: "renewal-note-sample.txt", detail: "Synthetic renewal note lists coverage through October 30, 2026.", fields: { coverageThrough: "October 30, 2026" }, selected: false },
+    { id: "r-damage", category: "damage", filename: "room-condition-note-sample.txt", detail: "Fictional note: water reached the ground-floor storage room; inspection pending.", fields: {}, selected: false }
+  ];
+
+  const categoryNames = {
+    occupancy: "Proof of occupancy",
+    insurance: "Insurance coverage dates",
+    damage: "Damage documentation",
+    lodging: "Temporary lodging"
+  };
+
+  function recordsFor(requirement, records) {
+    return records.filter((record) => record.category === requirement.category);
+  }
+
+  function hasConflict(group) {
+    const values = new Map();
+    for (const record of group) {
+      for (const [key, value] of Object.entries(record.fields || {})) {
+        if (!values.has(key)) values.set(key, new Set());
+        values.get(key).add(String(value).trim());
+      }
+    }
+    return [...values.values()].some((set) => set.size > 1);
+  }
+
+  function statusFor(requirement, records) {
+    const group = recordsFor(requirement, records);
+    if (!group.length) return "missing";
+    return hasConflict(group) ? "review" : "candidate";
+  }
+
+  function statusLabel(status) {
+    return ({ candidate: "Candidate found", review: "Needs review", missing: "Not found in demo set" })[status];
+  }
+
+  function explanationFor(requirement, status, group) {
+    if (status === "missing") return "No matching record appears in this fictional sample bundle. This says nothing about records elsewhere.";
+    if (status === "review") return "The sample records show different coverage end dates. ProofPath flags the difference; a person must check the originals.";
+    return `Found ${group.length} candidate record${group.length === 1 ? "" : "s"} in the demo set. Review the source detail before relying on it.`;
+  }
+
+  const model = { initialRequirements, initialRecords, categoryNames, recordsFor, hasConflict, statusFor, statusLabel, explanationFor };
+  if (typeof module !== "undefined" && module.exports) module.exports = model;
+  else root.ProofPathModel = model;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+    <script type="module">
+(() => {
+  "use strict";
+
+  const model = window.ProofPathModel;
+  const initialRequirements = model.initialRequirements;
+  const initialRecords = model.initialRecords;
+  const categoryNames = model.categoryNames;
+
+  let requirements = structuredClone(initialRequirements);
+  let records = structuredClone(initialRecords);
+  let currentFilter = "all";
+  let searchTerm = "";
+
+  const $ = (selector) => document.querySelector(selector);
+  const requirementsEl = $("#requirements");
+  const summaryListEl = $("#basket-list");
+  const addDialog = $("#add-record-dialog");
+  const summaryDialog = $("#summary-dialog");
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+  }
+
+  function visibleRequirement(requirement) {
+    const status = model.statusFor(requirement, records);
+    const group = model.recordsFor(requirement, records);
+    const fullText = [requirement.title, requirement.hint, ...group.map((r) => `${r.filename} ${r.detail}`)].join(" ").toLowerCase();
+    return (!searchTerm || fullText.includes(searchTerm)) && (currentFilter === "all" || currentFilter === status);
+  }
+
+  function renderRequirements() {
+    const visible = requirements.filter(visibleRequirement);
+    $("#empty-filter").hidden = visible.length > 0;
+    requirementsEl.innerHTML = visible.map((requirement) => {
+      const group = model.recordsFor(requirement, records);
+      const status = model.statusFor(requirement, records);
+      const recordMarkup = group.length ? `<div class="record-list">${group.map((record) => `
+        <article class="record-card">
+          <div class="record-copy">
+            <div class="record-name">${escapeHtml(record.filename)} <span class="file-chip">synthetic text</span></div>
+            <p class="record-detail">${escapeHtml(record.detail)}</p>
+            <p class="record-meta">Category: ${escapeHtml(categoryNames[record.category])} · source detail from demo record</p>
+          </div>
+          <label class="select-record"><input type="checkbox" data-record-id="${escapeHtml(record.id)}" ${record.selected ? "checked" : ""} aria-label="Select ${escapeHtml(record.filename)} for summary"> Select for summary</label>
+        </article>`).join("")}</div>` : `<p class="no-record">No record in this sample set.</p>`;
+      return `<article class="requirement" data-requirement="${escapeHtml(requirement.id)}">
+        <div class="requirement-head"><span class="requirement-symbol" aria-hidden="true">${escapeHtml(requirement.icon)}</span><div class="requirement-title-wrap"><h3 class="requirement-title">${escapeHtml(requirement.title)}</h3><p class="requirement-hint">${escapeHtml(requirement.hint)}</p></div><span class="status-badge ${status}">${model.statusLabel(status)}</span></div>
+        <p class="status-explainer ${status === "review" ? "review" : ""}">${model.explanationFor(requirement, status, group)}</p>
+        ${recordMarkup}
+      </article>`;
+    }).join("");
+
+    requirementsEl.querySelectorAll("input[data-record-id]").forEach((checkbox) => {
+      checkbox.addEventListener("change", () => {
+        const record = records.find((entry) => entry.id === checkbox.dataset.recordId);
+        if (record) record.selected = checkbox.checked;
+        renderAll();
+      });
+    });
+    renderCounts();
+  }
+
+  function selectedRecords() {
+    return records.filter((record) => record.selected);
+  }
+
+  function renderCounts() {
+    const counts = { candidate: 0, review: 0, missing: 0 };
+    for (const requirement of requirements) counts[model.statusFor(requirement, records)] += 1;
+    $("#map-summary").textContent = `${requirements.length} checklist items · ${counts.candidate} with candidates · ${counts.review} needing review · ${counts.missing} not found in this demo set`;
+
+    const chosen = selectedRecords();
+    $("#selected-count").textContent = String(chosen.length);
+    $("#open-summary").disabled = chosen.length === 0;
+    summaryListEl.innerHTML = chosen.length ? chosen.map((record) => {
+      const requirement = requirements.find((entry) => entry.category === record.category);
+      const needsReview = requirement && model.statusFor(requirement, records) === "review";
+      return `<li class="basket-item"><span>${escapeHtml(record.filename)}${needsReview ? '<span class="basket-review-tag">REVIEW</span>' : ""}</span><button type="button" data-remove-id="${escapeHtml(record.id)}" aria-label="Remove ${escapeHtml(record.filename)} from summary">×</button></li>`;
+    }).join("") : '<li class="basket-empty">Your selected records will appear here.</li>';
+    summaryListEl.querySelectorAll("button[data-remove-id]").forEach((button) => button.addEventListener("click", () => {
+      const record = records.find((entry) => entry.id === button.dataset.removeId);
+      if (record) record.selected = false;
+      renderAll();
+    }));
+  }
+
+  function renderAll() {
+    renderRequirements();
+  }
+
+  function openSummary() {
+    const chosen = selectedRecords();
+    const preview = $("#export-preview");
+    const warning = $("#review-warning");
+    const items = chosen.map((record) => {
+      const requirement = requirements.find((entry) => entry.category === record.category);
+      return { record, requirement, status: requirement ? model.statusFor(requirement, records) : "review" };
+    });
+    warning.hidden = !items.some((item) => item.status === "review");
+    preview.innerHTML = items.map(({ record, requirement, status }) => `
+      <section class="preview-group">
+        <h3>${escapeHtml(requirement ? requirement.title : categoryNames[record.category] || "User-added record")} <span class="status-badge ${status}">${model.statusLabel(status)}</span></h3>
+        <p><strong>Source:</strong> ${escapeHtml(record.filename)}</p>
+        <p><strong>Detail:</strong> ${escapeHtml(record.detail)}</p>
+      </section>`).join("");
+    $("#download-status").textContent = "";
+    summaryDialog.showModal();
+  }
+
+  function buildExportText() {
+    const lines = [
+      "PROOFPATH GUARDIAN — FICTIONAL RECOVERY REVIEW SUMMARY",
+      "Demo data only. Not an official record, eligibility decision, or claim submission.",
+      "Scope: Flood recovery sample bundle (synthetic records)",
+      `Created in browser: ${new Date().toLocaleString()}`,
+      ""
+    ];
+    for (const record of selectedRecords()) {
+      const requirement = requirements.find((entry) => entry.category === record.category);
+      lines.push(`${requirement ? requirement.title : categoryNames[record.category] || "User-added record"} — ${requirement ? model.statusLabel(model.statusFor(requirement, records)) : "User-added synthetic record"}`);
+      lines.push(`Source: ${record.filename}`);
+      lines.push(`Detail: ${record.detail}`);
+      lines.push("");
+    }
+    lines.push("Review each source record directly. ProofPath does not verify facts, determine eligibility, give legal/insurance advice, or submit claims.");
+    return lines.join("\n");
+  }
+
+  $("#search").addEventListener("input", (event) => {
+    searchTerm = event.target.value.trim().toLowerCase();
+    renderRequirements();
+  });
+  $("#status-filter").addEventListener("change", (event) => {
+    currentFilter = event.target.value;
+    renderRequirements();
+  });
+  $("#add-record-open").addEventListener("click", () => {
+    $("#form-error").textContent = "";
+    $("#add-record-form").reset();
+    addDialog.showModal();
+  });
+  $("#add-record-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const category = String(formData.get("category"));
+    const filename = String(formData.get("filename")).trim();
+    const detail = String(formData.get("detail")).trim();
+    const error = $("#form-error");
+    if (!filename || !detail || !categoryNames[category]) {
+      error.textContent = "Add a fictional filename, category, and detail.";
+      return;
+    }
+    if (!/^[\w .-]+$/.test(filename)) {
+      error.textContent = "Use letters, numbers, spaces, dots, underscores, or hyphens in the fictional filename.";
+      return;
+    }
+    records.push({ id: `r-user-${Date.now()}-${Math.random().toString(16).slice(2)}`, category, filename, detail, fields: {}, selected: false });
+    addDialog.close();
+    currentFilter = "all";
+    $("#status-filter").value = "all";
+    $("#search").value = "";
+    searchTerm = "";
+    renderAll();
+    document.querySelector(`[data-requirement="${CSS.escape(category)}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  $("#hero-summary").addEventListener("click", () => {
+    if (!selectedRecords().length) {
+      $("#recovery-map").scrollIntoView({ behavior: "smooth" });
+      $("#map-summary").textContent = "Choose one or more synthetic records below, then review the exact summary before downloading.";
+      return;
+    }
+    openSummary();
+  });
+  $("#open-summary").addEventListener("click", openSummary);
+  $("#back-to-map").addEventListener("click", () => summaryDialog.close());
+  $("#download-summary").addEventListener("click", () => {
+    const text = buildExportText();
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "proofpath-fictional-review-summary.txt";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $("#download-status").textContent = "Download requested by this browser. Nothing was uploaded or sent.";
+  });
+  $("#restore-sample").addEventListener("click", () => {
+    requirements = structuredClone(initialRequirements);
+    records = structuredClone(initialRecords);
+    searchTerm = "";
+    currentFilter = "all";
+    $("#search").value = "";
+    $("#status-filter").value = "all";
+    renderAll();
+  });
+
+  renderAll();
+})();
+
+</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="ProofPath Guardian home">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>ProofPath <span class="brand-secondary">Guardian</span></span>
+      </a>
+      <nav class="topbar-nav" aria-label="Main navigation">
+        <a class="top-link" href="#top">Home</a>
+        <a class="top-link" href="#features">Features</a>
+        <a class="top-link" href="#how-title">How it works</a>
+        <a class="top-link" href="#recovery-map">Demo</a>
+        <a class="top-link" href="#about">About</a>
+      </nav>
+      <div class="topbar-right">
+        <span class="prototype-label"><span class="status-dot"></span> Code for Change demo</span>
+        <a class="button button-primary nav-cta" href="#recovery-map">Try demo <span aria-hidden="true">→</span></a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-rule"></span> A calmer way through recovery paperwork</p>
+          <h1 id="hero-title">Prepared for what matters. <em>Clear about what’s known.</em></h1>
+          <p class="hero-text">ProofPath Guardian helps a household organizer review a recovery checklist against a chosen set of records, spot details that need another look, and decide exactly what belongs in a summary.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#recovery-map">Explore the experience <span aria-hidden="true">↘</span></a>
+            <button class="button button-secondary" id="hero-summary" type="button"><span class="play-icon" aria-hidden="true">▶</span> Try interactive demo</button>
+          </div>
+          <div class="hero-note"><span aria-hidden="true">✳</span> Fictional records only. Nothing is uploaded or shared automatically.</div>
+        </div>
+        <figure class="hero-art">
+          <div class="art-glow"></div>
+          <img class="hero-illustration" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgNjIwIiBmaWxsPSJub25lIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iaGlsbCIgeDE9IjgwIiB5MT0iMjUwIiB4Mj0iNjQwIiB5Mj0iNDkwIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agc3RvcC1jb2xvcj0iI0Q5RTlENyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0I5RDdDOCIvPjwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InJvb2YiIHgxPSI0NDAiIHkxPSIxMjAiIHgyPSI2NDAiIHkyPSIyMjAiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBzdG9wLWNvbG9yPSIjMzE1QjY0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTczQjREIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic2hpcnQiIHgxPSIxNTAiIHkxPSIzMDAiIHgyPSIyNjAiIHkyPSI0OTAiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBzdG9wLWNvbG9yPSIjNzlBOTlBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMzQ3QTcyIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic3dlYXRlciIgeDE9IjQ1MCIgeTE9IjI5MCIgeDI9IjYwMCIgeTI9IjQ5MCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIHN0b3AtY29sb3I9IiNEOTk1NjgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNCOTYzNEYiLz48L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJzY3JlZW4iIHgxPSIzMjUiIHkxPSIzNTAiIHgyPSI0NTAiIHkyPSI0NjAiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBzdG9wLWNvbG9yPSIjMjQ1QTY4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTAyRDNEIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDxmaWx0ZXIgaWQ9InNoYWRvdyIgeD0iLTIwJSIgeT0iLTIwJSIgd2lkdGg9IjE0MCUiIGhlaWdodD0iMTUwJSI+PGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjEyIiBzdGREZXZpYXRpb249IjE0IiBmbG9vZC1jb2xvcj0iIzE4MzY0QSIgZmxvb2Qtb3BhY2l0eT0iLjEyIi8+PC9maWx0ZXI+CiAgPC9kZWZzPgogIDxlbGxpcHNlIGN4PSIzNzQiIGN5PSIzMTkiIHJ4PSIzMjEiIHJ5PSIyNTAiIGZpbGw9IiNFQUYxREYiLz4KICA8cGF0aCBkPSJNMjkgMzcyYzkzLTg0IDE4My0xMDQgMjcxLTU5IDgwIDQxIDEzNCAzOCAyMjEtMjEgNzAtNDcgMTMxLTQ0IDE3NyA4djE5MUgyOVYzNzJaIiBmaWxsPSJ1cmwoI2hpbGwpIi8+CiAgPHBhdGggZD0iTTQzIDM5M2MxMDItNDggMTgwLTQ5IDI2NC0xMSA5MiA0MyAxNzcgMjYgMjcwLTE3IDU1LTI1IDk4LTIzIDE0My0zdjEyOUg0M1YzOTNaIiBmaWxsPSIjRDhFOEQ3Ii8+CiAgPHBhdGggZD0iTTQ5MyAyMDJoMTY1djE4N0g0OTN6IiBmaWxsPSIjRjdFOEM2IiBzdHJva2U9IiNEOEM3OUYiIHN0cm9rZS13aWR0aD0iNCIvPgogIDxwYXRoIGQ9Im00NzAgMjExIDEwNS05OSAxMDggOTlINDcwWiIgZmlsbD0idXJsKCNyb29mKSIvPgogIDxwYXRoIGQ9Ik01NDggMTc4aDQ1djQ3aC00NXoiIGZpbGw9IiNDMkUwREUiIHN0cm9rZT0iI2ZmZjhlOSIgc3Ryb2tlLXdpZHRoPSI3Ii8+CiAgPHBhdGggZD0iTTU2MyAxNzl2NDVtLTE0LTIzaDQzIiBzdHJva2U9IiNmZmY4ZTkiIHN0cm9rZS13aWR0aD0iNCIvPgogIDxwYXRoIGQ9Ik02MTAgMjc0aDM0djYyaC0zNHoiIGZpbGw9IiNCOTc4NTIiLz4KICA8cGF0aCBkPSJNNzEgMjc4YzIxLTU5IDUwLTkwIDg3LTkyLTMgNDctMjIgODAtNTcgMTAxIDQ5LTE3IDg4LTE0IDExNyAxMC0zNyAyNy03OCAzMS0xMjEgMTIgMzEgMzQgMzkgNzAgMjIgMTA3LTM4LTI1LTU4LTY0LTUwLTExNS0yNCAzNy01NyA1NS05OSA1MiAxMC00MiA0My02OSAxMDEtODFaIiBmaWxsPSIjODZCODlDIiBvcGFjaXR5PSIuODIiLz4KICA8cGF0aCBkPSJNMTI1IDM3MGMzMS00NSA0Ni04NCA0Ni0xMTciIHN0cm9rZT0iIzY0OEU3MiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNNjMwIDI4OWMxNS0zOCAzNi01OSA2My02NC0xIDMyLTEzIDU0LTM4IDY5IDM0LTEwIDYxLTcgODEgMTEtMjYgMTktNTQgMjEtODMgNyAyMSAyNCAyNiA0OCAxNCA3NC0yNy0xOC00MC00NC0zNC04MC0xNyAyNi00MCAzOC02OSAzNiA3LTMwIDMwLTQ5IDcyLTU3WiIgZmlsbD0iIzdGQUU5MCIgb3BhY2l0eT0iLjc1Ii8+CiAgPHBhdGggZD0iTTY1OCAzNjZjMy0yOCAwLTUyLTgtNzIiIHN0cm9rZT0iIzY0OEU3MiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8ZyBmaWx0ZXI9InVybCgjc2hhZG93KSI+CiAgICA8cGF0aCBkPSJNMTY4IDQ2NWM4LTk3IDM2LTE1NCA5My0xNjYgNDAtOSA3MiAxMCA5MSA1M2w0MCAxMTNIMTY4WiIgZmlsbD0idXJsKCNzaGlydCkiLz4KICAgIDxwYXRoIGQ9Ik0yNDQgMjgyYy02LTQxIDEyLTcyIDQ5LTc4IDM4LTYgNjUgMjEgNjEgNjItMyAzNC0yMCA1Ni00OSA1Ny0zMSAxLTU2LTE0LTYxLTQxWiIgZmlsbD0iI0Q5OUE3MCIvPgogICAgPHBhdGggZD0iTTIzNSAyODBjLTE0LTM4LTYtNzMgMjYtOTEgMTgtMTAgMzctMTAgNTUtMiAyMi02IDQyIDMgNTAgMjUgNiAxNyA0IDM1LTcgNTUtNC0yMy0xNS0zNC0zMi0zNS0yMSAxNy00OCAyMy04MCAxOGwtNiAzMC02IDEyWiIgZmlsbD0iIzI3M0UzRSIvPgogICAgPHBhdGggZD0iTTQ2MyA0NjRjNC05MCAzMC0xNDYgODQtMTYxIDQyLTEyIDgwIDEwIDEwMyA1N2w0MCAxMDRINDYzWiIgZmlsbD0idXJsKCNzd2VhdGVyKSIvPgogICAgPHBhdGggZD0iTTUwMCAyNzhjLTMtMzggMTctNjUgNTItNjkgMzktNCA2NCAyMiA1OSA2MC00IDM1LTIzIDU1LTU0IDU1LTMzIDAtNTUtMTctNTctNDZaIiBmaWxsPSIjRTlCMThCIi8+CiAgICA8cGF0aCBkPSJNNDkzIDI3MmMtNS0zOSAxMS02OSA0NS04MCA0MC0xMyA3NCA4IDgxIDQyIDQgMTggMCAzNy0xMCA1My00LTI1LTE3LTM5LTM5LTQzLTE5IDE4LTQ0IDI3LTc1IDI0bC0yIDI0Yy04LTUtMTItMTEtMTItMjBaIiBmaWxsPSIjMjYzNjM4Ii8+CiAgICA8cGF0aCBkPSJNMzIxIDQ2OGM0LTYzIDI1LTEwNSA2MS0xMTUgMzgtMTEgNjggMTIgNzggNTVsMTIgNjBIMzIxWiIgZmlsbD0iI0UzQjc2NiIvPgogICAgPHBhdGggZD0iTTM1NCAzMjljLTQtMzAgMTEtNTIgMzgtNTYgMjktNCA0OCAxNiA0NSA0NS0zIDI3LTE4IDQzLTQxIDQ0LTI0IDAtNDAtMTItNDItMzNaIiBmaWxsPSIjRTlCMThCIi8+CiAgICA8cGF0aCBkPSJNMzUwIDMyNmMtOC0zMCAzLTU2IDI3LTY4IDI5LTE0IDU4IDAgNjUgMjQgNSAxNSAyIDMxLTYgNDQtNC0xOS0xNC0zMC0zMS0zMi0xNSAxNS0zNCAyMi01OSAyMWwtMSAyMC04LTlaIiBmaWxsPSIjM0EzODMyIi8+CiAgICA8cGF0aCBkPSJNMjg0IDQxNmMyNSAxOSA1MyAzMiA4NiAzN20xMTctMzljLTIyIDIxLTQ4IDM0LTc4IDM5bS00My0yMiAzOCA1IiBzdHJva2U9IiNFOUIxOEIiIHN0cm9rZS13aWR0aD0iMTciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogICAgPHBhdGggZD0iTTMwMSA0NDloMTY5djEzSDMwMXoiIGZpbGw9IiNEOUU1RTAiLz4KICAgIDxwYXRoIGQ9Im0yOTQgNDUwIDIwLTEwMCAxNTYgNCAxNyA5OEgyOTRaIiBmaWxsPSJ1cmwoI3NjcmVlbikiIHN0cm9rZT0iI0U4RjBFQSIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICA8cGF0aCBkPSJtMzkwIDM3OSAxOS0xMCAxOSA3LTIgMjQtMTggMTMtMTgtMTJ2LTIyWiIgZmlsbD0iIzJGOUE3QyIgc3Ryb2tlPSIjRDhGMkU2IiBzdHJva2Utd2lkdGg9IjMiLz4KICAgIDxwYXRoIGQ9Im0zOTkgMzkwIDcgNyAxMy0xNiIgc3Ryb2tlPSIjRjJGN0U5IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgPHBhdGggZD0iTTI4MCA0NjFoMjIxbC0xNiAxN0gyOTZsLTE2LTE3WiIgZmlsbD0iI0Q3RTBEQSIvPgogICAgPHJlY3QgeD0iMTA1IiB5PSI0MjAiIHdpZHRoPSIxMTMiIGhlaWdodD0iODgiIHJ4PSIxNSIgZmlsbD0iIzI0NEU1MCIvPgogICAgPHBhdGggZD0iTTEzMyA0MjF2LTEyYzAtMTggMTItMjkgMjktMjlzMjkgMTEgMjkgMjl2MTIiIHN0cm9rZT0iI0M2RDVDNCIgc3Ryb2tlLXdpZHRoPSIxMCIvPgogICAgPHBhdGggZD0iTTE1MyA0NDFoMTd2MTdoMTh2MTZoLTE4djE4aC0xN3YtMThoLTE4di0xNmgxOHYtMTdaIiBmaWxsPSIjRjdGMkUzIi8+CiAgICA8cmVjdCB4PSI1MjAiIHk9IjQ2MyIgd2lkdGg9Ijk4IiBoZWlnaHQ9IjEwIiByeD0iNSIgZmlsbD0iI0U5RDhCNSIvPgogICAgPHJlY3QgeD0iNTMxIiB5PSI0NDgiIHdpZHRoPSI4OCIgaGVpZ2h0PSIxMCIgcng9IjUiIGZpbGw9IiNGMkU4RDIiLz4KICAgIDxwYXRoIGQ9Ik0yMzggNDg0aDYwbS00NyA4aDUxIiBzdHJva2U9IiM4OUFGQTUiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPC9nPgogIDxjaXJjbGUgY3g9IjExMSIgY3k9IjE4OSIgcj0iNSIgZmlsbD0iI0U5QjE1RCIvPjxjaXJjbGUgY3g9IjYwMiIgY3k9IjEwMyIgcj0iNCIgZmlsbD0iI0U5QjE1RCIvPjxwYXRoIGQ9Im05MSAxNTIgNCAxMCAxMCA0LTEwIDQtNCAxMC00LTEwLTEwLTQgMTAtNCA0LTEwWiIgZmlsbD0iI0YwQzc3OSIvPgo8L3N2Zz4K" alt="Illustration of a household gathering recovery records and supplies around a table at home." width="720" height="620" fetchpriority="high" decoding="async">
+          <figcaption class="art-caption">Fictional household illustration · Interactive demo below</figcaption>
+        </figure>
+      </section>
+
+      <section class="trust-strip" aria-label="Prototype boundaries">
+        <div><span class="trust-icon">01</span><span><strong>One sample set</strong><small>Only fictional records shown below</small></span></div>
+        <div><span class="trust-icon">02</span><span><strong>You choose</strong><small>Nothing enters the summary by default</small></span></div>
+        <div><span class="trust-icon">03</span><span><strong>Review stays human</strong><small>Conflicts are surfaced, never decided</small></span></div>
+      </section>
+
+      <section class="workspace-section" id="recovery-map" aria-labelledby="map-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">The recovery map</p>
+            <h2 id="map-title">Review the sample records</h2>
+            <p class="section-intro">A fictional flood-recovery checklist matched against a fictional demo bundle. “Not found” means it is absent from this sample set only.</p>
+          </div>
+          <button class="button button-outline" id="add-record-open" type="button"><span aria-hidden="true">＋</span> Add a synthetic record</button>
+        </div>
+
+        <div class="workspace-grid">
+          <section class="map-panel" aria-label="Checklist and matching sample records">
+            <div class="scope-bar">
+              <div class="scope-symbol" aria-hidden="true">⌂</div>
+              <div class="scope-copy"><span class="scope-label">SEARCH SCOPE · DEMO ONLY</span><strong>Flood recovery sample bundle</strong></div>
+              <span class="synthetic-tag">Fictional data</span>
+            </div>
+            <div class="filters">
+              <label class="search-wrap"><span class="sr-only">Filter checklist items and records</span><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Find a checklist item or record…" autocomplete="off"></label>
+              <label class="select-wrap"><span class="sr-only">Filter by status</span><select id="status-filter"><option value="all">All statuses</option><option value="candidate">Candidate found</option><option value="review">Needs review</option><option value="missing">Not found</option></select></label>
+            </div>
+            <div class="map-summary" id="map-summary" aria-live="polite"></div>
+            <div class="requirements" id="requirements"></div>
+            <div class="empty-filter" id="empty-filter" hidden>No items match that filter. Try another word or status.</div>
+          </section>
+
+          <aside class="summary-panel" aria-labelledby="summary-title">
+            <div class="summary-panel-head">
+              <div class="summary-icon" aria-hidden="true">▤</div>
+              <div><p class="eyebrow">Your choices</p><h3 id="summary-title">Summary basket</h3></div>
+            </div>
+            <p class="summary-help">Choose records one at a time. Nothing is selected automatically, and review items stay visibly marked.</p>
+            <div class="basket-count"><strong id="selected-count">0</strong><span>records selected</span></div>
+            <ul class="basket-list" id="basket-list"><li class="basket-empty">Your selected records will appear here.</li></ul>
+            <button class="button button-primary button-full" id="open-summary" type="button" disabled>Review before export <span aria-hidden="true">→</span></button>
+            <button class="text-button" id="restore-sample" type="button">Restore sample scenario</button>
+            <div class="privacy-note"><span aria-hidden="true">◈</span><p><strong>Where does my information go?</strong><br>This static prototype has no app server or AI service. Entries you add stay in this browser tab’s memory and reset on refresh. Export creates a file download only after you review it.</p></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="how-section" id="features" aria-labelledby="how-title">
+        <div class="how-heading"><p class="eyebrow">A calmer review, start to finish</p><h2 id="how-title">Find. Check. Choose.</h2></div>
+        <div class="steps-grid">
+          <article class="step-card"><span class="step-number">01</span><h3>Find a candidate</h3><p>Match a checklist item to a sample record and see its filename and supporting detail.</p></article>
+          <article class="step-card"><span class="step-number">02</span><h3>Check the details</h3><p>Spot conflicting sample dates and review them against their original records.</p></article>
+          <article class="step-card"><span class="step-number">03</span><h3>Choose what to share</h3><p>Select records yourself, preview the exact summary, then download it if it looks right.</p></article>
+        </div>
+      </section>
+
+      <section class="about-section" id="about" aria-labelledby="about-title">
+        <div class="about-mark" aria-hidden="true">i</div>
+        <div><p class="eyebrow">Prototype limits</p><h2 id="about-title">A review aid, with clear boundaries.</h2><p>ProofPath organizes synthetic, user-provided record descriptions. It does not inspect real documents, verify facts, decide eligibility, provide emergency instructions, or submit a claim. This demo does not persist information after refresh. Do not enter personal or sensitive information.</p></div>
+      </section>
+    </main>
+
+    <footer class="footer"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">P</span><span>ProofPath <span class="brand-secondary">Guardian</span></span></a><span>Code for Change demo · Fictional data · No claim or eligibility decision</span></footer>
+
+    <dialog class="modal" id="add-record-dialog" aria-labelledby="add-dialog-title">
+      <form method="dialog" class="modal-close-form"><button class="icon-button" aria-label="Close dialog">×</button></form>
+      <p class="eyebrow">DEMO DATA ONLY</p><h2 id="add-dialog-title">Add a synthetic record</h2>
+      <p class="modal-intro">This adds a fictional text entry to the current browser session. Do not enter real names, addresses, or document contents.</p>
+      <form id="add-record-form" class="record-form">
+        <label>Checklist category<select name="category" required><option value="occupancy">Proof of occupancy</option><option value="insurance">Insurance coverage dates</option><option value="damage">Damage documentation</option><option value="lodging">Temporary lodging</option></select></label>
+        <label>Fictional filename<input name="filename" type="text" maxlength="60" placeholder="sample-receipt.txt" required></label>
+        <label>Fictional supporting detail<textarea name="detail" rows="3" maxlength="180" placeholder="A short synthetic note for this demo" required></textarea></label>
+        <div class="form-error" id="form-error" role="alert"></div>
+        <button class="button button-primary button-full" type="submit">Add to this demo session</button>
+      </form>
+    </dialog>
+
+    <dialog class="modal summary-modal" id="summary-dialog" aria-labelledby="summary-dialog-title">
+      <form method="dialog" class="modal-close-form"><button class="icon-button" aria-label="Close dialog">×</button></form>
+      <p class="eyebrow">PRIVATE PREVIEW · NOTHING SENT</p><h2 id="summary-dialog-title">Review your summary</h2>
+      <p class="modal-intro">Check these exact entries before downloading. The file is created by your browser; ProofPath does not upload or send it.</p>
+      <div class="review-warning" id="review-warning" hidden><span aria-hidden="true">!</span><span>At least one selected record is marked “Needs review.” Verify it against the source before relying on it.</span></div>
+      <div class="export-preview" id="export-preview"></div>
+      <div class="modal-actions"><button class="button button-secondary" id="back-to-map" type="button">Back to checklist</button><button class="button button-primary" id="download-summary" type="button">Download .txt</button></div>
+      <p class="download-status" id="download-status" aria-live="polite"></p>
+    </dialog>
+    <noscript><div class="noscript">JavaScript is needed to use this interactive demo. The sample records remain fictional.</div></noscript>
+  </body>
+</html>
