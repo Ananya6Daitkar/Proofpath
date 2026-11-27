@@ -52,4 +52,7 @@ The prototype uses plain HTML, CSS, and JavaScript, with no external datasets, t
 
 **Team:** [Replace with the full name(s) of all contributors before submission.]
 
-**Local setup:** See [`demo/README.md`](demo/README.md). A public demo/video URL and public repository URL must be added to Devpost after hosting/pushing. This local story does not represent a submitted entry.
+**Live demo:** [https://ananya6daitkar.github.io/Proofpath/](https://ananya6daitkar.github.io/Proofpath/)  
+**Source repository:** [https://github.com/Ananya6Daitkar/Proofpath](https://github.com/Ananya6Daitkar/Proofpath)  
+**Setup and downloadable source:** See [`README.md`](README.md) and [`proofpath-code-for-change.zip`](proofpath-code-for-change.zip).  
+**Team:** [Replace with the full name(s) of all contributors before submitting.] This is project material, not a submitted Devpost entry.

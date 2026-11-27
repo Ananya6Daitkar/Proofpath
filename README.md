@@ -6,6 +6,9 @@ ProofPath is a browser prototype for reviewing a fictional disaster-recovery che
 
 ## Try the demo
 
+**Live demo:** [https://ananya6daitkar.github.io/Proofpath/](https://ananya6daitkar.github.io/Proofpath/)  
+**Source repository:** [github.com/Ananya6Daitkar/Proofpath](https://github.com/Ananya6Daitkar/Proofpath)
+
 Open [`index.html`](index.html), or serve this folder locally:
 
 ```sh
